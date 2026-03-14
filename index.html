@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>단어 학습 플래시 카드</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #5a67d8;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .header h1 i {
+            margin-right: 10px;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .session-score {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .btn-primary, .btn-secondary, .btn-next {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-next {
+            background: #48bb78;
+            color: white;
+            font-size: 1.1rem;
+            padding: 15px 30px;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .btn-next:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .btn-show-meanings {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-show-meanings:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .countdown-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .countdown-timer {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #5a67d8;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+            min-width: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .countdown-timer.warning {
+            color: #f56565;
+            background: rgba(245, 101, 101, 0.1);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .auto-progress-indicator {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .welcome-message {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+
+        .welcome-message h2 {
+            color: #5a67d8;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .study-header {
+            margin-bottom: 30px;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: #4a5568;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .flash-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .word-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 30px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-back {
+            display: none;
+        }
+
+        .card-back.active {
+            display: block;
+        }
+
+        .meaning-container h3 {
+            color: #2d3748;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+        }
+
+        .meanings-list {
+            display: grid;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .meaning-item {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .meaning-item:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+            transform: translateY(-2px);
+        }
+
+        .meaning-item.correct {
+            background: #c6f6d5;
+            border-color: #48bb78;
+        }
+
+        .meaning-item.incorrect {
+            background: #fed7d7;
+            border-color: #f56565;
+        }
+
+        .meaning-item.disabled {
+            cursor: not-allowed;
+        }
+
+        .study-footer {
+            text-align: center;
+        }
+
+        .result-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-header h2 {
+            color: #5a67d8;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .score-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #48bb78;
+        }
+
+        .score-total {
+            font-size: 2rem;
+            color: #718096;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-item i {
+            font-size: 1.5rem;
+        }
+
+        .fa-check-circle {
+            color: #48bb78;
+        }
+
+        .fa-times-circle {
+            color: #f56565;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .scores-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .scores-header h2 {
+            color: #5a67d8;
+            font-size: 1.8rem;
+        }
+
+        .btn-close {
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close:hover {
+            background: #cbd5e0;
+        }
+
+        .scores-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .score-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .score-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .score-date {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5a67d8;
+        }
+
+        .scores-actions {
+            text-align: center;
+        }
+
+        .no-scores {
+            text-align: center;
+            color: #718096;
+            font-size: 1.1rem;
+            padding: 40px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #f56565;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .welcome-message {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+
+            .welcome-message h2 {
+                font-size: 1.5rem;
+            }
+
+            .flash-card {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .word-display {
+                font-size: 2rem;
+                margin-bottom: 20px;
+            }
+
+            .meanings-list {
+                gap: 12px;
+            }
+
+            .meaning-item {
+                padding: 15px;
+            }
+
+            .result-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .result-actions {
+                flex-direction: column;
+                gap: 15px;
+                width: 100%;
+            }
+
+            .result-actions button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .scores-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .score-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+
+            .word-display {
+                font-size: 1.8rem;
+            }
+
+            .score-number {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 단어 학습 플래시 카드</h1>
+            <div class="header-stats">
+                <span class="session-score">점수: <span id="current-score">0</span>/10</span>
+                <button id="view-scores" class="btn-secondary">
+                    <i class="fas fa-chart-bar"></i> 점수 기록
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="start-screen" class="screen active">
+                <div class="start-content">
+                    <div class="welcome-message">
+                        <h2>단어 학습을 시작해볼까요?</h2>
+                        <p>10개의 단어를 학습하고 점수를 확인하세요!</p>
+                    </div>
+                    <button id="start-btn" class="btn-primary">
+                        <i class="fas fa-play"></i> 학습 시작
+                    </button>
+                </div>
+            </div>
+
+            <div id="study-screen" class="screen">
+                <div class="study-header">
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <span id="progress-text" class="progress-text">1/10</span>
+                    </div>
+                </div>
+
+                <div class="flash-card">
+                    <div class="card-front">
+                        <div id="word-display" class="word-display">
+                            단어를 불러오는 중...
+                        </div>
+                        <button id="show-meanings" class="btn-show-meanings">
+                            <i class="fas fa-eye"></i> 뜻 보기
+                        </button>
+                    </div>
+
+                    <div class="card-back" id="card-back">
+                        <div class="meaning-container">
+                            <h3>뜻을 선택하세요:</h3>
+                            <div id="meanings-list" class="meanings-list">
+                            </div>
+                            <div class="countdown-container">
+                                <div id="countdown-timer" class="countdown-timer" style="display: none;">
+                                    <span id="countdown-number">3</span>초 후 다음 단어로
+                                </div>
+                                <div class="auto-progress-indicator">
+                                    <i class="fas fa-info-circle"></i> 정답 확인 후 자동으로 넘어갑니다
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <div id="result-screen" class="screen">
+                <div class="result-content">
+                    <div class="result-header">
+                        <h2>학습 완료!</h2>
+                        <div class="final-score">
+                            <span id="final-score" class="score-number">0</span>
+                            <span class="score-total">/10</span>
+                        </div>
+                    </div>
+
+                    <div class="result-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>정답: <span id="correct-count">0</span>개</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-times-circle"></i>
+                            <span>오답: <span id="wrong-count">0</span>개</span>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button id="restart-btn" class="btn-primary">
+                            <i class="fas fa-redo"></i> 다시 학습
+                        </button>
+                        <button id="save-score-btn" class="btn-secondary">
+                            <i class="fas fa-save"></i> 점수 저장
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="scores-screen" class="screen">
+                <div class="scores-header">
+                    <h2>학습 점수 기록</h2>
+                    <button id="close-scores" class="btn-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div id="scores-list" class="scores-list">
+                </div>
+
+                <div class="scores-actions">
+                    <button id="clear-scores-btn" class="btn-secondary">
+                        <i class="fas fa-trash"></i> 모든 기록 삭제
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <div id="notification" class="notification">
+            <span id="notification-text"></span>
+        </div>
+    </div>
+
+    <script>
+        const wordsData = [
+            { word: "abandon", meaning: "버리다, 포기하다" },
+            { word: "ability", meaning: "능력, 재능" },
+            { word: "absolute", meaning: "완전한, 절대적인" },
+            { word: "academic", meaning: "학문의, 학구적인" },
+            { word: "accept", meaning: "받아들이다, 동의하다" },
+            { word: "access", meaning: "접근, 이용 권한" },
+            { word: "accident", meaning: "사고, 우연" },
+            { word: "accompany", meaning: "동행하다, 수반하다" },
+            { word: "accomplish", meaning: "성취하다, 완수하다" },
+            { word: "according", meaning: "~에 따라, 따르면" },
+            { word: "account", meaning: "계정, 설명" },
+            { word: "accurate", meaning: "정확한, 정밀한" },
+            { word: "achieve", meaning: "달성하다, 이루다" },
+            { word: "acquire", meaning: "습득하다, 획득하다" },
+            { word: "activity", meaning: "활동, 작업" },
+            { word: "actually", meaning: "실제로, 정말로" },
+            { word: "address", meaning: "주소, 연설" },
+            { word: "adequate", meaning: "충분한, 적절한" },
+            { word: "adjust", meaning: "조절하다, 적응하다" },
+            { word: "administration", meaning: "행정, 관리" },
+            { word: "advantage", meaning: "이점, 장점" },
+            { word: "advertising", meaning: "광고, 광고업" },
+            { word: "advice", meaning: "조언, 충고" },
+            { word: "advocate", meaning: "옹호하다, 변호사" },
+            { word: "affair", meaning: "일, 사건" },
+            { word: "affect", meaning: "영향을 미치다, 감동시키다" },
+            { word: "afford", meaning: "~할 여유가 있다, 제공하다" },
+            { word: "afraid", meaning: "두려워하는, 걱정하는" },
+            { word: "against", meaning: "~에 반대하여, ~에 대항하여" },
+            { word: "agency", meaning: "대리점, 기관" }
+        ];
+
+        class FlashCardApp {
+            constructor() {
+                this.currentWords = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.answers = [];
+                this.currentScreen = 'start';
+                
+                // DOM이 완전히 로드될 때까지 기다렸다가 초기화
+                setTimeout(() => {
+                    this.initializeElements();
+                    this.bindEvents();
+                    this.loadScores();
+                    console.log('FlashCardApp initialized successfully');
+                }, 100);
+            }
+
+            initializeElements() {
+                console.log('Initializing elements...');
+                
+                this.screens = {
+                    start: document.getElementById('start-screen'),
+                    study: document.getElementById('study-screen'),
+                    result: document.getElementById('result-screen'),
+                    scores: document.getElementById('scores-screen')
+                };
+
+                this.startBtn = document.getElementById('start-btn');
+                this.showMeaningsBtn = document.getElementById('show-meanings');
+
+                this.restartBtn = document.getElementById('restart-btn');
+                this.saveScoreBtn = document.getElementById('save-score-btn');
+                this.viewScoresBtn = document.getElementById('view-scores');
+                this.closeScoresBtn = document.getElementById('close-scores');
+                this.clearScoresBtn = document.getElementById('clear-scores-btn');
+
+                this.countdownTimer = document.getElementById('countdown-timer');
+                this.countdownNumber = document.getElementById('countdown-number');
+
+                this.wordDisplay = document.getElementById('word-display');
+                this.meaningsList = document.getElementById('meanings-list');
+                this.progressFill = document.getElementById('progress-fill');
+                this.progressText = document.getElementById('progress-text');
+                this.currentScore = document.getElementById('current-score');
+                this.finalScore = document.getElementById('final-score');
+                this.correctCount = document.getElementById('correct-count');
+                this.wrongCount = document.getElementById('wrong-count');
+                this.scoresList = document.getElementById('scores-list');
+                this.notification = document.getElementById('notification');
+                this.notificationText = document.getElementById('notification-text');
+                
+                console.log('Elements initialized:', {
+                    startBtn: this.startBtn,
+                    showMeaningsBtn: this.showMeaningsBtn,
+                    screens: this.screens
+                });
+            }
+
+            bindEvents() {
+                console.log('Binding events...');
+                
+                // 시작 버튼 이벤트
+                this.startBtn.addEventListener('click', (e) => {
+                    console.log('Start button clicked!');
+                    this.startStudy();
+                });
+                
+                // 뜻 보기 버튼 이벤트
+                this.showMeaningsBtn.addEventListener('click', () => {
+                    console.log('Show meanings clicked!');
+                    this.showMeanings();
+                });
+                
+                // 기타 버튼 이벤트들
+                this.restartBtn.addEventListener('click', () => this.restart());
+                this.saveScoreBtn.addEventListener('click', () => this.saveScore());
+                this.viewScoresBtn.addEventListener('click', () => this.showScores());
+                this.closeScoresBtn.addEventListener('click', () => this.hideScores());
+                this.clearScoresBtn.addEventListener('click', () => this.clearScores());
+                
+                console.log('All events bound successfully');
+            }
+
+            startStudy() {
+                alert('학습 시작!');  // 간단한 테스트
+                console.log('Starting study session...');
+                
+                try {
+                    this.currentWords = this.getRandomWords(10);
+                    this.currentIndex = 0;
+                    this.score = 0;
+                    this.answers = [];
+                    
+                    console.log('Words loaded:', this.currentWords.length);
+                    
+                    this.showScreen('study');
+                    this.displayCurrentWord();
+                    this.updateProgress();
+                    this.updateScore();
+                } catch (error) {
+                    console.error('Error in startStudy:', error);
+                }
+            }
+
+            getRandomWords(count) {
+                const shuffled = [...wordsData].sort(() => Math.random() - 0.5);
+                return shuffled.slice(0, count);
+            }
+
+            displayCurrentWord() {
+                const currentWord = this.currentWords[this.currentIndex];
+                this.wordDisplay.textContent = currentWord.word;
+                
+                this.showMeaningsBtn.disabled = false;
+                this.showMeaningsBtn.style.display = 'inline-flex';
+                
+                // 카운트다운 타이머 숨기기
+                this.countdownTimer.style.display = 'none';
+                this.countdownTimer.classList.remove('warning');
+                
+                document.getElementById('card-back').classList.remove('active');
+            }
+
+            showMeanings() {
+                const currentWord = this.currentWords[this.currentIndex];
+                const correctMeaning = currentWord.meaning;
+                
+                const otherWords = wordsData.filter(w => w.word !== currentWord.word);
+                const wrongMeanings = [];
+                
+                while (wrongMeanings.length < 3) {
+                    const randomWord = otherWords[Math.floor(Math.random() * otherWords.length)];
+                    if (!wrongMeanings.includes(randomWord.meaning)) {
+                        wrongMeanings.push(randomWord.meaning);
+                    }
+                }
+
+                const allMeanings = [correctMeaning, ...wrongMeanings].sort(() => Math.random() - 0.5);
+
+                this.meaningsList.innerHTML = '';
+                allMeanings.forEach((meaning, index) => {
+                    const meaningItem = document.createElement('div');
+                    meaningItem.className = 'meaning-item';
+                    meaningItem.textContent = meaning;
+                    meaningItem.addEventListener('click', () => this.selectAnswer(meaning, correctMeaning));
+                    this.meaningsList.appendChild(meaningItem);
+                });
+
+                document.getElementById('card-back').classList.add('active');
+                this.showMeaningsBtn.style.display = 'none';
+            }
+
+            selectAnswer(selectedMeaning, correctMeaning) {
+                const isCorrect = selectedMeaning === correctMeaning;
+                const meaningItems = document.querySelectorAll('.meaning-item');
+
+                meaningItems.forEach(item => {
+                    item.classList.add('disabled');
+                    item.style.cursor = 'not-allowed';
+                });
+
+                meaningItems.forEach(item => {
+                    if (item.textContent === correctMeaning) {
+                        item.classList.add('correct');
+                    } else if (item.textContent === selectedMeaning && !isCorrect) {
+                        item.classList.add('incorrect');
+                    }
+                });
+
+                if (isCorrect) {
+                    this.score++;
+                    this.showNotification('정답입니다! 🎉', 'success');
+                } else {
+                    this.showNotification('오답입니다. 다음 문제를 풀어보세요!', 'error');
+                }
+
+                this.answers.push({
+                    word: this.currentWords[this.currentIndex].word,
+                    correct: correctMeaning,
+                    selected: selectedMeaning,
+                    isCorrect: isCorrect
+                });
+
+                this.updateScore();
+                
+                // 3초 카운트다운 시작
+                this.startCountdown();
+            }
+
+            startCountdown() {
+                let timeLeft = 3;
+                this.countdownTimer.style.display = 'inline-block';
+                this.countdownNumber.textContent = timeLeft;
+
+                const countdownInterval = setInterval(() => {
+                    timeLeft--;
+                    this.countdownNumber.textContent = timeLeft;
+
+                    if (timeLeft <= 1) {
+                        this.countdownTimer.classList.add('warning');
+                    }
+
+                    if (timeLeft <= 0) {
+                        clearInterval(countdownInterval);
+                        this.countdownTimer.style.display = 'none';
+                        this.countdownTimer.classList.remove('warning');
+                        this.nextWord();
+                    }
+                }, 1000);
+            }
+
+            nextWord() {
+                this.currentIndex++;
+                
+                if (this.currentIndex >= this.currentWords.length) {
+                    this.showResult();
+                } else {
+                    this.displayCurrentWord();
+                    this.updateProgress();
+                }
+            }
+
+            updateProgress() {
+                const progress = ((this.currentIndex + 1) / this.currentWords.length) * 100;
+                this.progressFill.style.width = `${progress}%`;
+                this.progressText.textContent = `${this.currentIndex + 1}/${this.currentWords.length}`;
+            }
+
+            updateScore() {
+                this.currentScore.textContent = this.score;
+            }
+
+            showResult() {
+                this.showScreen('result');
+                this.finalScore.textContent = this.score;
+                this.correctCount.textContent = this.score;
+                this.wrongCount.textContent = this.currentWords.length - this.score;
+            }
+
+            restart() {
+                this.showScreen('start');
+            }
+
+            saveScore() {
+                const scores = JSON.parse(localStorage.getItem('flashcardScores') || '[]');
+                const newScore = {
+                    date: new Date().toISOString(),
+                    score: this.score,
+                    total: this.currentWords.length,
+                    timestamp: Date.now()
+                };
+                
+                scores.push(newScore);
+                localStorage.setItem('flashcardScores', JSON.stringify(scores));
+                
+                this.showNotification('점수가 저장되었습니다! 📝', 'success');
+                this.saveScoreBtn.disabled = true;
+                this.saveScoreBtn.textContent = '저장됨';
+            }
+
+            loadScores() {
+                const scores = JSON.parse(localStorage.getItem('flashcardScores') || '[]');
+                this.displayScores(scores);
+            }
+
+            displayScores(scores) {
+                scores.sort((a, b) => b.timestamp - a.timestamp);
+                
+                if (scores.length === 0) {
+                    this.scoresList.innerHTML = '<div class="no-scores">저장된 점수가 없습니다.</div>';
+                    return;
+                }
+
+                this.scoresList.innerHTML = '';
+                scores.forEach(score => {
+                    const scoreItem = document.createElement('div');
+                    scoreItem.className = 'score-item';
+                    
+                    const date = new Date(score.date);
+                    const dateStr = `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, '0')}.${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                    
+                    scoreItem.innerHTML = `
+                        <div class="score-info">
+                            <div class="score-date">${dateStr}</div>
+                            <div class="score-value">${score.score}/${score.total}</div>
+                        </div>
+                        <div class="score-percentage">
+                            ${Math.round((score.score / score.total) * 100)}%
+                        </div>
+                    `;
+                    
+                    this.scoresList.appendChild(scoreItem);
+                });
+            }
+
+            showScores() {
+                this.loadScores();
+                this.showScreen('scores');
+            }
+
+            hideScores() {
+                this.showScreen('start');
+            }
+
+            clearScores() {
+                if (confirm('모든 점수 기록을 삭제하시겠습니까?')) {
+                    localStorage.removeItem('flashcardScores');
+                    this.loadScores();
+                    this.showNotification('모든 점수 기록이 삭제되었습니다.', 'success');
+                }
+            }
+
+            showScreen(screenName) {
+                console.log('Showing screen:', screenName);
+                Object.keys(this.screens).forEach(key => {
+                    this.screens[key].classList.remove('active');
+                });
+                this.screens[screenName].classList.add('active');
+                this.currentScreen = screenName;
+            }
+
+            showNotification(message, type = 'success') {
+                this.notificationText.textContent = message;
+                this.notification.className = `notification ${type}`;
+                this.notification.classList.add('show');
+                
+                setTimeout(() => {
+                    this.notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        let app;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing app...');
+            app = new FlashCardApp();
+            console.log('App initialized:', app);
+        });
+    </script>
+</body>
+</html>

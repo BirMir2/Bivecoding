@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>단어 학습 플래시 카드</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #5a67d8;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        #study-area {
+            display: none;
+            margin-top: 20px;
+        }
+
+        #word-display {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 20px 0;
+            min-height: 60px;
+        }
+
+        #meanings-list {
+            margin: 20px 0;
+        }
+
+        .meaning-item {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .meaning-item:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+        }
+
+        .countdown-timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5a67d8;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress {
+            margin: 20px 0;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="start-area">
+            <h1><i class="fas fa-graduation-cap"></i> 단어 학습 플래시 카드</h1>
+            <p>10개의 단어를 학습하고 점수를 확인하세요!</p>
+            <button id="start-btn" class="btn-primary">
+                <i class="fas fa-play"></i> 학습 시작
+            </button>
+        </div>
+
+        <div id="study-area">
+            <div class="progress">
+                <span id="progress-text">1/10</span>
+            </div>
+            
+            <div id="word-display">단어를 불러오는 중...</div>
+            
+            <button id="show-meanings" class="btn-primary">
+                <i class="fas fa-eye"></i> 뜻 보기
+            </button>
+            
+            <div id="meanings-list"></div>
+            
+            <div id="countdown-timer" class="countdown-timer">
+                <span id="countdown-number">3</span>초 후 다음 단어로
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wordsData = [
+            { word: "abandon", meaning: "버리다, 포기하다" },
+            { word: "ability", meaning: "능력, 재능" },
+            { word: "absolute", meaning: "완전한, 절대적인" },
+            { word: "academic", meaning: "학문의, 학구적인" },
+            { word: "accept", meaning: "받아들이다, 동의하다" },
+            { word: "access", meaning: "접근, 이용 권한" },
+            { word: "accident", meaning: "사고, 우연" },
+            { word: "accompany", meaning: "동행하다, 수반하다" },
+            { word: "accomplish", meaning: "성취하다, 완수하다" },
+            { word: "according", meaning: "~에 따라, 따르면" },
+            { word: "account", meaning: "계정, 설명" },
+            { word: "accurate", meaning: "정확한, 정밀한" },
+            { word: "achieve", meaning: "달성하다, 이루다" },
+            { word: "acquire", meaning: "습득하다, 획득하다" },
+            { word: "activity", meaning: "활동, 작업" },
+            { word: "actually", meaning: "실제로, 정말로" },
+            { word: "address", meaning: "주소, 연설" },
+            { word: "adequate", meaning: "충분한, 적절한" },
+            { word: "adjust", meaning: "조절하다, 적응하다" },
+            { word: "administration", meaning: "행정, 관리" },
+            { word: "advantage", meaning: "이점, 장점" },
+            { word: "advertising", meaning: "광고, 광고업" },
+            { word: "advice", meaning: "조언, 충고" },
+            { word: "advocate", meaning: "옹호하다, 변호사" },
+            { word: "affair", meaning: "일, 사건" },
+            { word: "affect", meaning: "영향을 미치다, 감동시키다" },
+            { word: "afford", meaning: "~할 여유가 있다, 제공하다" },
+            { word: "afraid", meaning: "두려워하는, 걱정하는" },
+            { word: "against", meaning: "~에 반대하여, ~에 대항하여" },
+            { word: "agency", meaning: "대리점, 기관" }
+        ];
+
+        class SimpleFlashCardApp {
+            constructor() {
+                this.currentWords = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.answers = [];
+                
+                this.startBtn = document.getElementById('start-btn');
+                this.startArea = document.getElementById('start-area');
+                this.studyArea = document.getElementById('study-area');
+                this.wordDisplay = document.getElementById('word-display');
+                this.showMeaningsBtn = document.getElementById('show-meanings');
+                this.meaningsList = document.getElementById('meanings-list');
+                this.countdownTimer = document.getElementById('countdown-timer');
+                this.countdownNumber = document.getElementById('countdown-number');
+                this.progressText = document.getElementById('progress-text');
+                
+                this.init();
+            }
+
+            init() {
+                console.log('SimpleFlashCardApp initialized');
+                this.startBtn.addEventListener('click', () => this.startStudy());
+                this.showMeaningsBtn.addEventListener('click', () => this.showMeanings());
+            }
+
+            startStudy() {
+                console.log('Starting study...');
+                alert('학습을 시작합니다!');
+                
+                this.currentWords = this.getRandomWords(10);
+                this.currentIndex = 0;
+                this.score = 0;
+                this.answers = [];
+                
+                this.startArea.style.display = 'none';
+                this.studyArea.style.display = 'block';
+                
+                this.displayCurrentWord();
+                this.updateProgress();
+            }
+
+            getRandomWords(count) {
+                const shuffled = [...wordsData].sort(() => Math.random() - 0.5);
+                return shuffled.slice(0, count);
+            }
+
+            displayCurrentWord() {
+                const currentWord = this.currentWords[this.currentIndex];
+                this.wordDisplay.textContent = currentWord.word;
+                
+                this.showMeaningsBtn.style.display = 'inline-block';
+                this.meaningsList.innerHTML = '';
+                this.meaningsList.style.display = 'none';
+                this.countdownTimer.style.display = 'none';
+            }
+
+            showMeanings() {
+                const currentWord = this.currentWords[this.currentIndex];
+                const correctMeaning = currentWord.meaning;
+                
+                const otherWords = wordsData.filter(w => w.word !== currentWord.word);
+                const wrongMeanings = [];
+                
+                while (wrongMeanings.length < 3) {
+                    const randomWord = otherWords[Math.floor(Math.random() * otherWords.length)];
+                    if (!wrongMeanings.includes(randomWord.meaning)) {
+                        wrongMeanings.push(randomWord.meaning);
+                    }
+                }
+
+                const allMeanings = [correctMeaning, ...wrongMeanings].sort(() => Math.random() - 0.5);
+
+                this.meaningsList.innerHTML = '';
+                allMeanings.forEach((meaning, index) => {
+                    const meaningItem = document.createElement('div');
+                    meaningItem.className = 'meaning-item';
+                    meaningItem.textContent = meaning;
+                    meaningItem.addEventListener('click', () => this.selectAnswer(meaning, correctMeaning));
+                    this.meaningsList.appendChild(meaningItem);
+                });
+
+                this.showMeaningsBtn.style.display = 'none';
+                this.meaningsList.style.display = 'block';
+            }
+
+            selectAnswer(selectedMeaning, correctMeaning) {
+                const isCorrect = selectedMeaning === correctMeaning;
+                const meaningItems = document.querySelectorAll('.meaning-item');
+
+                meaningItems.forEach(item => {
+                    item.style.pointerEvents = 'none';
+                    if (item.textContent === correctMeaning) {
+                        item.style.background = '#c6f6d5';
+                        item.style.borderColor = '#48bb78';
+                    } else if (item.textContent === selectedMeaning && !isCorrect) {
+                        item.style.background = '#fed7d7';
+                        item.style.borderColor = '#f56565';
+                    }
+                });
+
+                if (isCorrect) {
+                    this.score++;
+                    alert('정답입니다! 🎉');
+                } else {
+                    alert('오답입니다. 다음 문제를 풀어보세요!');
+                }
+
+                this.answers.push({
+                    word: this.currentWords[this.currentIndex].word,
+                    correct: correctMeaning,
+                    selected: selectedMeaning,
+                    isCorrect: isCorrect
+                });
+
+                // 3초 카운트다운 시작
+                this.startCountdown();
+            }
+
+            startCountdown() {
+                let timeLeft = 3;
+                this.countdownTimer.style.display = 'block';
+                this.countdownNumber.textContent = timeLeft;
+
+                const countdownInterval = setInterval(() => {
+                    timeLeft--;
+                    this.countdownNumber.textContent = timeLeft;
+
+                    if (timeLeft <= 0) {
+                        clearInterval(countdownInterval);
+                        this.countdownTimer.style.display = 'none';
+                        this.nextWord();
+                    }
+                }, 1000);
+            }
+
+            nextWord() {
+                this.currentIndex++;
+                
+                if (this.currentIndex >= this.currentWords.length) {
+                    alert(`학습 완료! 점수: ${this.score}/10`);
+                    location.reload(); // 시작 화면으로 돌아가기
+                } else {
+                    this.displayCurrentWord();
+                    this.updateProgress();
+                }
+            }
+
+            updateProgress() {
+                this.progressText.textContent = `${this.currentIndex + 1}/10`;
+            }
+        }
+
+        // 앱 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            new SimpleFlashCardApp();
+        });
+    </script>
+</body>
+</html>
